@@ -5,10 +5,10 @@
 # everything else to the frontend, so the browser never makes cross-origin requests.
 #
 # Run from the project root on the server:
-#   docker compose -f deploy/docker-compose.vps.yml --env-file /opt/feedbackhub/.env.production up -d --build
+#   docker compose -f deploy/docker-compose.vps.yml --env-file /opt/feedback-app/.env.production up -d --build
 #
 # Required in the env file: APP_DOMAIN, SECRET_KEY, POSTGRES_PASSWORD.
-name: feedbackhub
+name: feedback-app
 
 x-backend-env: &backend-env
   DATABASE_URL: postgresql://${POSTGRES_USER:-feedbackhub}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-feedbackhub}
@@ -48,7 +48,7 @@ services:
   migrate:
     build:
       context: ../backend
-    image: feedbackhub-backend:latest
+    image: feedback-app-backend:latest
     restart: "no"
     command: ["alembic", "upgrade", "head"]
     environment: *backend-env
@@ -57,7 +57,7 @@ services:
         condition: service_healthy
 
   backend:
-    image: feedbackhub-backend:latest
+    image: feedback-app-backend:latest
     restart: unless-stopped
     environment: *backend-env
     depends_on:
@@ -65,29 +65,29 @@ services:
         condition: service_completed_successfully
     labels:
       traefik.enable: "true"
-      traefik.http.routers.feedbackhub-api.rule: Host(`${APP_DOMAIN}`) && (PathPrefix(`/api`) || Path(`/health`))
-      traefik.http.routers.feedbackhub-api.entrypoints: websecure
-      traefik.http.routers.feedbackhub-api.tls.certresolver: letsencrypt
-      traefik.http.routers.feedbackhub-api.priority: "100"
-      traefik.http.services.feedbackhub-api.loadbalancer.server.port: "8000"
+      traefik.http.routers.feedback-app-api.rule: Host(`${APP_DOMAIN}`) && (PathPrefix(`/api`) || Path(`/health`))
+      traefik.http.routers.feedback-app-api.entrypoints: websecure
+      traefik.http.routers.feedback-app-api.tls.certresolver: letsencrypt
+      traefik.http.routers.feedback-app-api.priority: "100"
+      traefik.http.services.feedback-app-api.loadbalancer.server.port: "8000"
 
   frontend:
     build:
       context: ../frontend
       args:
         VITE_API_URL: https://${APP_DOMAIN}
-    image: feedbackhub-frontend:latest
+    image: feedback-app-frontend:latest
     restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
     labels:
       traefik.enable: "true"
-      traefik.http.routers.feedbackhub-web.rule: Host(`${APP_DOMAIN}`)
-      traefik.http.routers.feedbackhub-web.entrypoints: websecure
-      traefik.http.routers.feedbackhub-web.tls.certresolver: letsencrypt
-      traefik.http.routers.feedbackhub-web.priority: "10"
-      traefik.http.services.feedbackhub-web.loadbalancer.server.port: "8080"
+      traefik.http.routers.feedback-app-web.rule: Host(`${APP_DOMAIN}`)
+      traefik.http.routers.feedback-app-web.entrypoints: websecure
+      traefik.http.routers.feedback-app-web.tls.certresolver: letsencrypt
+      traefik.http.routers.feedback-app-web.priority: "10"
+      traefik.http.services.feedback-app-web.loadbalancer.server.port: "8080"
 
 networks:
   default:

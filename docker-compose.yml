@@ -1,7 +1,7 @@
 # FeedbackHub - production-like stack.
 # Values come from a root .env file (see .env.example).
 # SECRET_KEY and POSTGRES_PASSWORD are REQUIRED: compose refuses to start without them.
-name: feedbackhub
+name: feedback-app
 
 services:
   db:
@@ -24,7 +24,7 @@ services:
   migrate:
     build:
       context: ./backend
-    image: feedbackhub-backend
+    image: feedback-app-backend
     restart: "no"
     command: ["alembic", "upgrade", "head"]
     environment: &backend-env
@@ -49,7 +49,7 @@ services:
         condition: service_healthy
 
   backend:
-    image: feedbackhub-backend
+    image: feedback-app-backend
     restart: unless-stopped
     environment: *backend-env
     depends_on:

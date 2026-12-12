@@ -20,7 +20,7 @@
 ## Project Structure
 
 ```
-feedbackhub/
+feedback-app/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py

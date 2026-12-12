@@ -1,5 +1,5 @@
 [project]
-name = "feedbackhub-backend"
+name = "feedback-app-backend"
 version = "1.0.0"
 description = "FeedbackHub API - customer feedback collection and analytics"
 requires-python = ">=3.12"

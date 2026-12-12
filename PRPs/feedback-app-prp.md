@@ -365,5 +365,5 @@ VITE_API_URL=http://localhost:8000
 Execute with parallel agents:
 
 ```bash
-/execute-prp PRPs/feedbackhub-prp.md
+/execute-prp PRPs/feedback-app-prp.md
 ```

@@ -1,6 +1,6 @@
 # FeedbackHub - development stack with hot reload.
 # Usage: docker compose -f docker-compose.dev.yml up --build
-name: feedbackhub-dev
+name: feedback-app-dev
 
 services:
   db:

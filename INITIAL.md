@@ -247,5 +247,5 @@ Founders, product managers and small SaaS / e-commerce teams who want a simple, 
 Then:
 
 ```bash
-/execute-prp PRPs/feedbackhub-prp.md
+/execute-prp PRPs/feedback-app-prp.md
 ```

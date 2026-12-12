@@ -3,5 +3,5 @@
   "ipv4": "189.31.39.222",
   "domain": "feedbackhub.srv2210410.hstgr.cloud",
   "deploy": "ssh",
-  "service": "docker compose -f deploy/docker-compose.vps.yml --env-file .env.production (in /opt/feedbackhub)"
+  "service": "docker compose -f deploy/docker-compose.vps.yml --env-file .env.production (in /opt/feedback-app)"
 }
