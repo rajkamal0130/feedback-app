@@ -32,6 +32,27 @@ pnpm-debug.log*
 .env.*
 !.env.example
 *.local
+# Keys, certificates and credential files
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.keystore
+credentials*.json
+service-account*.json
+secrets/
+acme.json
+# Local databases and dumps
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+# Claude Code personal settings (may hold tokens)
+.claude/settings.local.json
 
 # ---------- Editors ----------
 .vscode/*
