@@ -1,0 +1,64 @@
+# FeedbackHub - development stack with hot reload.
+# Usage: docker compose -f docker-compose.dev.yml up --build
+name: feedbackhub-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-feedbackhub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-feedbackhub}
+      POSTGRES_DB: ${POSTGRES_DB:-feedbackhub}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    # Entrypoint still runs `alembic upgrade head` before this command.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-feedbackhub}:${POSTGRES_PASSWORD:-feedbackhub}@db:5432/${POSTGRES_DB:-feedbackhub}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-me}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      PUBLIC_FEEDBACK_RATE_LIMIT: ${PUBLIC_FEEDBACK_RATE_LIMIT:-10/minute}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-5/minute}
+      ENVIRONMENT: development
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["sh", "-c", "npm install && npm run dev -- --host"]
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+      # Reliable file watching on bind mounts (macOS/Windows)
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      # Anonymous volume keeps container node_modules separate from the host's
+      - /app/node_modules
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data_dev:

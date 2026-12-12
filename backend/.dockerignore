@@ -1,0 +1,37 @@
+# VCS / editor
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Tests and dev-only files (not needed in the runtime image)
+tests/
+requirements-dev.txt
+
+# Secrets / local env
+.env
+.env.*
+
+# Docker
+Dockerfile
+.dockerignore
+
+# OS
+.DS_Store

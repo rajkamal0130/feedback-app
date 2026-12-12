@@ -1,0 +1,53 @@
+[project]
+name = "feedbackhub-backend"
+version = "1.0.0"
+description = "FeedbackHub API - customer feedback collection and analytics"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv", "alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# B008: FastAPI's Depends()/Query() in argument defaults is the intended pattern.
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+exclude = ["^\\.venv/", "^alembic/", "^tests/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "integration: needs a running PostgreSQL (TEST_DATABASE_URL); auto-skipped when unreachable",
+]
+
+[tool.coverage.run]
+source = ["app"]
+branch = false
+# One-off CLI scripts (seed data / bootstrap admin) are exercised manually against a real DB.
+omit = ["app/scripts/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "def __repr__",
+]
